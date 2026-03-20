@@ -56,7 +56,7 @@ celery_app = Celery(
 async def root():
     return {"message": "Sistema de notificaciones activo"}
 
-@app.post("/enviar-alerta",response_model=NotificacionResponse,status_code=status.HTTP_202_ACCEPTED,dependencies=[Depends(get_api_key)],tags=["Notificaciones"],summary=["Encolar una nueva notificacion asíncrona"])
+@app.post("/enviar-alerta",response_model=NotificacionResponse,status_code=status.HTTP_202_ACCEPTED,dependencies=[Depends(get_api_key)],tags=["Notificaciones"],summary="Encolar una nueva notificacion asíncrona")
 async def enviar_alerta(request:NotificacionRequest):
     # Aquí enviamos la tarea a la cola de Redis
     # .delay() hace que la tarea sea ASÍNCRONA
@@ -75,7 +75,7 @@ def register(user: schemasAPP.UserCreate, db: Session=Depends(get_db)):
     new_user = User(
         username=user.username,
         email=user.email,
-        hashed_pass=hashed_psw,
+        hashed_password=hashed_psw,
         role=user.role
     )
     db.add(new_user)
@@ -83,13 +83,13 @@ def register(user: schemasAPP.UserCreate, db: Session=Depends(get_db)):
     db.refresh(new_user)
     return new_user
 
-@app.post("auth/login",response_model=schemasAPP.Token,tags=["Auth"])
+@app.post("/auth/login",response_model=schemasAPP.Token,tags=["Auth"])
 def login(form_data:OAuth2PasswordRequestForm=Depends(),db: Session=Depends(get_db)):
     #buscar usuario
     user=db.query(User).filter(User.username==form_data.username).first()
-    if not user or not verify_password(form_data.password, user.hashed_pass):
+    if not user or not verify_password(form_data.password, user.hashed_password):
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIzZED,
+            status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Creedenciales malas"
         )
     
