@@ -2,7 +2,7 @@ import time
 import os
 from dotenv import load_dotenv
 from celery import Celery
-from database import SessionLocal, Notificacion
+from app.database import SessionLocal, Notificacion
 
 # Cargamos el archivo .env
 load_dotenv()

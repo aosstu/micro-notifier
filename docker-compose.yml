@@ -11,8 +11,10 @@ services:
     image: redis:7-alpine
 
   api:
+    environment:
+      - PYTHONPATH=/app
     build: .
-    command: uvicorn main:app --host 0.0.0.0 --port 8000
+    command: ["/wait-for-db.sh", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
     ports:
       - "8000:8000"
     depends_on:
@@ -23,13 +25,14 @@ services:
 
   worker:
     build: .
-    command: celery -A worker worker --loglevel=info
+    command: ["/wait-for-db.sh", "celery", "-A", "app.worker.celery_app", "worker", "--loglevel=info"]
     depends_on:
       - db
       - redis
     env_file:
       - .env
-
+    environment:
+      - PYTHONPATH=/app
   dashboard:
     image: mher/flower:0.9.7
     env_file:

@@ -1,4 +1,28 @@
 from pydantic import BaseModel, Field, EmailStr
+from typing import Optional
+
+#para crear un usuario
+class UserCreate(BaseModel):
+    username:str
+    email:EmailStr
+    password:str
+    role: Optional[str]="user"
+
+#esto es la clase que se retorna al solicitar un usuario
+class UserOut(BaseModel):
+    id:int
+    username:str
+    email:EmailStr
+    role:str
+    is_active:bool
+
+    class Config:
+        from_attributes=True
+
+#para loguearse
+class Token(BaseModel):
+    access_token:str
+    token_type:str
 
 class NotificacionRequest(BaseModel):
     # Usamos Field para agregar descripción y ejemplos al Swagger
